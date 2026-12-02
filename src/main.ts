@@ -326,7 +326,7 @@ These files are permanently anchored to the Bitcoin blockchain. Click a block nu
 |------|-----------------|-----------------|-------------|---------------|
 ${confirmed
 	.map((e) =>
-		`| [[${e.file}]] | [[${e.snapshotFile}\\|view snapshot]] | \`${e.sha256.slice(0, 12)}…\` | ${e.submittedAt.slice(0, 10)} | [Block #${e.bitcoinBlock}](https://mempool.space/block-height/${e.bitcoinBlock}) |`
+		`| [[${e.file}]] | ${e.snapshotFile ? `[[${e.snapshotFile}\\|view snapshot]]` : "—"} | \`${e.sha256.slice(0, 12)}…\` | ${e.submittedAt.slice(0, 10)} | [Block #${e.bitcoinBlock}](https://mempool.space/block-height/${e.bitcoinBlock}) |`
 	)
 	.join("\n")}
 
@@ -344,7 +344,7 @@ These files have been submitted but are not yet anchored to a Bitcoin block. Run
 |------|-----------------|-----------------|-----------|
 ${pending
 	.map((e) =>
-		`| [[${e.file}]] | [[${e.snapshotFile}\\|view snapshot]] | \`${e.sha256.slice(0, 12)}…\` | ${e.submittedAt.slice(0, 10)} |`
+		`| [[${e.file}]] | ${e.snapshotFile ? `[[${e.snapshotFile}\\|view snapshot]]` : "—"} | \`${e.sha256.slice(0, 12)}…\` | ${e.submittedAt.slice(0, 10)} |`
 	)
 	.join("\n")}
 

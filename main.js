@@ -76575,8 +76575,8 @@ var OtsPlugin = class extends import_obsidian.Plugin {
         new import_obsidian.Notice("No active file to timestamp.");
     });
     this.updateBarItem = this.addStatusBarItem();
-    updateBarItem.style.cursor = "pointer";
-    updateBarItem.addEventListener("click", async () => {
+    this.updateBarItem.style.cursor = "pointer";
+    this.updateBarItem.addEventListener("click", async () => {
       await this.upgradeAllProofs();
       const log = this.app.vault.getAbstractFileByPath(LOG_FILE);
       if (log instanceof import_obsidian.TFile) {

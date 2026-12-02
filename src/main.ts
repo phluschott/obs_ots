@@ -63,8 +63,8 @@ export default class OtsPlugin extends Plugin {
 
 		// Status bar — Update Timestamp Log
 		this.updateBarItem = this.addStatusBarItem();
-		updateBarItem.style.cursor = "pointer";
-		updateBarItem.addEventListener("click", async () => {
+		this.updateBarItem.style.cursor = "pointer";
+		this.updateBarItem.addEventListener("click", async () => {
 			await this.upgradeAllProofs();
 			const log = this.app.vault.getAbstractFileByPath(LOG_FILE);
 			if (log instanceof TFile) {

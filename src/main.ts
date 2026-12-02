@@ -253,17 +253,30 @@ export default class OtsPlugin extends Plugin {
 			try {
 				const data = await this.app.vault.adapter.readBinary(entry.proofFile);
 				const detached = OpenTimestamps.DetachedTimestampFile.deserialize(new Uint8Array(data));
-				await OpenTimestamps.upgrade(detached);
+				const changed = await OpenTimestamps.upgrade(detached);
 
-				const info = OpenTimestamps.verifyTimestamp(detached.timestamp);
-				if (info && info.height) {
+				// Walk all attestations to find a Bitcoin block anchor
+				let blockHeight: number | undefined;
+				const walk = (ts: any) => {
+					for (const [, attestation] of ts.allAttestations()) {
+						const name = attestation?.constructor?.name ?? "";
+						if (name === "BitcoinBlockHeaderAttestation" && attestation.height != null) {
+							blockHeight = attestation.height;
+						}
+					}
+				};
+				walk(detached.timestamp);
+
+				if (blockHeight != null) {
 					entry.status = "confirmed";
-					entry.bitcoinBlock = info.height;
+					entry.bitcoinBlock = blockHeight;
 					upgraded++;
 				}
 
-				const updated: Uint8Array = detached.serializeToBytes();
-				await this.app.vault.adapter.writeBinary(entry.proofFile, updated.buffer);
+				if (changed) {
+					const updated: Uint8Array = detached.serializeToBytes();
+					await this.app.vault.adapter.writeBinary(entry.proofFile, updated.buffer);
+				}
 			} catch (_) {
 				// proof not yet anchored — skip silently
 			}

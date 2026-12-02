@@ -76726,15 +76726,27 @@ var OtsPlugin = class extends import_obsidian.Plugin {
       try {
         const data = await this.app.vault.adapter.readBinary(entry.proofFile);
         const detached = OpenTimestamps.DetachedTimestampFile.deserialize(new Uint8Array(data));
-        await OpenTimestamps.upgrade(detached);
-        const info = OpenTimestamps.verifyTimestamp(detached.timestamp);
-        if (info && info.height) {
+        const changed = await OpenTimestamps.upgrade(detached);
+        let blockHeight;
+        const walk = (ts) => {
+          var _a, _b;
+          for (const [, attestation] of ts.allAttestations()) {
+            const name = (_b = (_a = attestation == null ? void 0 : attestation.constructor) == null ? void 0 : _a.name) != null ? _b : "";
+            if (name === "BitcoinBlockHeaderAttestation" && attestation.height != null) {
+              blockHeight = attestation.height;
+            }
+          }
+        };
+        walk(detached.timestamp);
+        if (blockHeight != null) {
           entry.status = "confirmed";
-          entry.bitcoinBlock = info.height;
+          entry.bitcoinBlock = blockHeight;
           upgraded++;
         }
-        const updated = detached.serializeToBytes();
-        await this.app.vault.adapter.writeBinary(entry.proofFile, updated.buffer);
+        if (changed) {
+          const updated = detached.serializeToBytes();
+          await this.app.vault.adapter.writeBinary(entry.proofFile, updated.buffer);
+        }
       } catch (_) {
       }
     }
